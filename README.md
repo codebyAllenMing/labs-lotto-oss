@@ -29,6 +29,51 @@
 - **公開與站主專區分離**：方法對下一期的輸出、隱藏報表等只給站主。由 Cloudflare Access 保護路徑，Functions 再自己驗一次 Access JWT（RS256、JWKS、aud、iss、exp、email），私有資料在伺服器端就拿掉，不只是畫面上藏起來。
 - **可靠的 pipeline**：抓取遇到 5xx／429 退避重試；上傳 D1 遇到暫時性錯誤時分輪重試（3 次 → 等 1 分鐘 → 3 次 → 等 1 分鐘 → 3 次），整批重送也不會重複寫入。資料寫入前會做完整性檢查（號碼範圍、重複、獎項欄位）。
 
+## 報表與策略
+
+網站上的報表分成兩類。「程式碼公開」表示這個 repo 裡有它的程式；其餘的程式碼不公開，結果都可以在網站上看。
+
+### 選號回測（程式碼公開）
+
+每個方法都用往前驗證：只用當時已知的資料選號，對下一期開獎，和 100 組電腦隨機選號、理論機率一起比較，並用實際獎金算損益。
+
+| 方法 | 怎麼選 |
+|---|---|
+| 熱號 | 近 N 期最常出現的號碼（10、20、30、100 期各一個系列） |
+| 冷號 | 最久沒開出的號碼 |
+| 冷熱混搭 | 3 個熱號＋3 個冷號 |
+| 遺漏比 | 遺漏期數 ÷ 平均間隔，比值最大的 |
+| 動能 | 近 10 期出現率比近 100 期升溫最多的 |
+| 重複上期 | 照抄上一期 |
+| 均衡形狀 | 奇偶 3:3、大小 3:3 |
+| 和值置中 | 六個號碼的和落在歷史中間 50% |
+| 分區分散 | 號碼分六區，每區選一個 |
+| 不連號 | 沒有連號，同尾數最多 2 個 |
+| 鄰號 | 上一期號碼的隔壁號碼 |
+| 常見組合 | 歷史上最常一起開出的號碼配對 |
+| 冷門大號 | 32 以上最久沒開出的（很多人用生日選 1–31，32 以上比較少人選） |
+| 固定號碼 | 每期都選同一組（對照組） |
+
+### 分析
+
+| 報表 | 程式碼 |
+|---|---|
+| 號碼和值分布 | 公開 |
+| 開獎日曆與銷售額 | 公開 |
+| 號碼間隔分布（箱形圖） | 公開 |
+| 近期出現率 vs 下期機率 | 不公開 |
+| 號碼配對熱力圖 | 不公開 |
+| 看路有沒有用（百家樂玩法，只做威力彩） | 不公開 |
+| 下一期預測：機器學習 vs 簡單方法 | 不公開 |
+| 演化選號：過去越準，未來越不準？（過度擬合示範） | 不公開 |
+| 開獎隨機性體檢 | 不公開 |
+| 買一注理論上值多少錢（彩池 vs 期望值） | 不公開 |
+| 大家愛選哪些號碼（中獎人數反推） | 不公開 |
+| 包牌試算：保證中什麼、要花多少 | 不公開 |
+| 選號策略排行榜 | 不公開 |
+
+除了看路只做威力彩，每份報表兩個彩種各一份。策略的寫法見 [strategies/README.md](strategies/README.md)。
+
 ## 架構
 
 ```
@@ -65,45 +110,11 @@ Cloudflare Access ＋ JWT 驗證：只保護站主專區（/me、/x、/api/priva
 | `pipeline/` | Python 套件與 `lotto` CLI：抓取、寫入、D1 同步、報表框架（`labs_lotto/lab/`）、模擬選號、推播、測試 |
 | `pipeline/report_plan.toml` | 每期自動重做的報表清單 |
 | `pipeline/special_draws.toml` | 特殊開獎日（例如大樂透春節加開） |
-| `strategies/` | 一個策略一個 `.py`：選號型寫 `pick()`（自動回測），自由型寫 `build()`。見 [strategies/README.md](strategies/README.md)。公開版只收錄部分策略；網站上的分析類報表（機器學習預測、期望值、包牌、排行榜等）和模擬選號用到的方法，程式碼不公開 |
+| `strategies/` | 一個策略一個 `.py`：選號型寫 `pick()`（自動回測），自由型寫 `build()`。見 [strategies/README.md](strategies/README.md)。只收錄部分策略，見上方「報表與策略」 |
 | `db/migrations/` | Postgres migration |
 | `db/d1/` | D1 schema 與 [網站 API 契約](db/d1/API.md) |
 | `web/` | Vue 網站與 Pages Functions，見 [web/README.md](web/README.md) |
 | `docs/` | [架構](docs/architecture.md)、[彩種規則](docs/rules.md)、[畫面規格](docs/ui.md) |
-
-## 在本機執行
-
-需要 Docker、[uv](https://docs.astral.sh/uv/)、Node.js 24。
-
-```bash
-# 1. Postgres（只綁 127.0.0.1）
-echo "POSTGRES_PASSWORD=<自己設一個>" > db/.env && chmod 600 db/.env
-docker compose -f db/compose.yml up -d
-
-# 2. Pipeline：建表、回補歷史開獎資料、試跑一個策略
-cd pipeline
-uv run lotto migrate
-uv run lotto backfill                       # 從公開資料回補，請求之間有限速
-uv run lotto status
-uv run lotto lab list
-uv run lotto lab run hot_numbers -g super638 # 回測，不發布
-
-# 3. 網站（本機模擬 D1）
-cd ../web
-npm ci
-npm run db:init:local && npm run db:seed:local
-npm run build && npm run pages:dev          # http://127.0.0.1:8612
-```
-
-要把真的資料送到本機 D1：`uv run lotto sync --target local --full`、`uv run lotto publish <slug> --target local`。部署到自己的 Cloudflare 需要自己的帳號、D1（填進 `web/wrangler.toml`）與 API token。
-
-## 測試
-
-```bash
-(cd pipeline && uv run pytest -q)   # 用獨立的 lotto_test 資料庫；沒有 db/.env 時略過需要資料庫的測試
-(cd web && npx vue-tsc --noEmit -p tsconfig.app.json && npm run build)
-(cd web && node --test)             # Access JWT 驗證
-```
 
 ## 資料來源
 
