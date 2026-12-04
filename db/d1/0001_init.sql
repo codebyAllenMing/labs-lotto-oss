@@ -1,4 +1,4 @@
--- Cloudflare D1（SQLite）：網站唯讀副本。由家裡主機的 pipeline 寫入（lotto sync / lotto publish）。
+-- Cloudflare D1（SQLite）：網站唯讀副本。由 pipeline 寫入（lotto sync / lotto publish）。
 -- 只用 TEXT / INTEGER / REAL；JSON 一律存成 TEXT。
 
 -- 開獎：update 後由 lotto sync 同步

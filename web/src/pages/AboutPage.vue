@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // 關於：寫給來看作品集的人（不一定懂統計）。為什麼做、學到什麼、怎麼看穿別人的玩法、這不是選號工具、
 // 資料來源、技術架構（簡單的方塊圖）、限制與免責。
-// 不寫家裡設備的細節（連接埠、主機名稱、帳號、mini 上的其他服務、網路狀況），只說「家裡一台 Mac mini」。
+// 不寫主機的細節（硬體、地點、連接埠、主機名稱、帳號、其他服務、網路狀況），只說「排程主機」。
 // 數字（開獎期數、報表份數、主題數）執行時從 /api/draws 的 total 和 /api/reports 取；取不到就寫約略值或不顯示。
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
@@ -35,16 +35,16 @@ const PLAYS = [
 
 const LAYERS = [
   {
-    where: '家裡一台 Mac mini',
+    where: '排程主機',
     name: 'Postgres ＋ Python',
     does: '抓開獎資料、跑回測、算報表',
-    why: '計算都是批次工作，在本機跑就好；用 SQL 自由探索，資料完整留在自己手上。',
+    why: '計算都是批次工作，不需要一直開著的伺服器；用 SQL 自由探索，資料完整留在自己手上。',
   },
   {
     where: 'Cloudflare',
     name: 'D1 資料庫',
     does: '網站用的唯讀副本',
-    why: '網站不依賴家裡那台機器：它關機或斷線時，網站照常運作，資料停在最後一次同步。',
+    why: '網站不依賴排程主機：它停機或斷線時，網站照常運作，資料停在最後一次同步。',
   },
   {
     where: 'Cloudflare',
@@ -153,7 +153,7 @@ const HOPS = ['同步、發布', '查詢', 'JSON']
 
     <section class="block" aria-labelledby="arch">
       <header class="section-head"><h2 id="arch"><span class="no num">06</span>技術架構</h2></header>
-      <p class="prose">計算都在家裡，雲端只負責讀和顯示。報表發布之後就固定下來，網站不重算。</p>
+      <p class="prose">計算都在排程主機上，雲端只負責讀和顯示。報表發布之後就固定下來，網站不重算。</p>
       <ol class="arch" aria-label="資料從左到右（手機上由上到下）流動">
         <template v-for="(l, i) in LAYERS" :key="l.name">
           <li class="layer">
