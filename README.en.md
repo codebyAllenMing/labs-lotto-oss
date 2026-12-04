@@ -29,6 +29,51 @@ The project uses lottery data to practise statistics, data visualization and dat
 - **Public vs. private split.** Each method's output for the next draw and hidden reports are owner-only. Cloudflare Access protects those paths and the Functions verify the Access JWT themselves (RS256, JWKS, aud, iss, exp, email). Private data is stripped server-side, not just hidden in the UI.
 - **Resilient pipeline.** Fetching backs off on 5xx/429. D1 uploads retry transient errors in rounds (3 tries → wait 1 minute → 3 tries → wait 1 minute → 3 tries), and re-sending a whole batch never duplicates rows. Data is validated before it is written (number ranges, duplicates, prize fields).
 
+## Reports and strategies
+
+The site's reports fall into two groups. "Code public" means its code is in this repo; the code for the rest is not published, but all results are on the site.
+
+### Picking-method backtests (code public)
+
+Every method is validated walk-forward: it only sees data available at the time, is scored against the next draw, and is compared with 100 sets of random computer picks and the theoretical probability, with profit/loss from the actual prizes.
+
+| Method | How it picks |
+|---|---|
+| Hot numbers | Most frequent numbers in the last N draws (series for 10, 20, 30 and 100 draws) |
+| Cold numbers | Numbers absent the longest |
+| Hot/cold mix | 3 hot + 3 cold |
+| Overdue ratio | Draws since last seen ÷ average gap, highest first |
+| Momentum | Numbers whose rate over the last 10 draws rose most above the last 100 |
+| Repeat last | Copy the previous draw |
+| Balanced shape | Odd/even 3:3, low/high 3:3 |
+| Centred sum | Sum of the six numbers within the middle 50% of history |
+| Zone spread | Split numbers into six zones, one from each |
+| No consecutive | No consecutive numbers, at most 2 sharing a last digit |
+| Neighbours | Numbers next to last draw's numbers |
+| Common pairs | Pairs drawn together most often |
+| High unpopular | The longest-absent numbers from 32 up (many people pick birthdays, 1–31) |
+| Fixed numbers | The same ticket every draw (control group) |
+
+### Analyses
+
+| Report | Code |
+|---|---|
+| Sum of numbers distribution | Public |
+| Draw calendar and sales | Public |
+| Gap between appearances (box plot) | Public |
+| Recent frequency vs. next-draw probability | Not public |
+| Number-pair heat map | Not public |
+| Does "reading the road" work? (baccarat-style, Super Lotto only) | Not public |
+| Next-draw prediction: machine learning vs. simple methods | Not public |
+| Evolved picks: the better the past fit, the worse the future? (overfitting demo) | Not public |
+| Randomness audit of the draws | Not public |
+| What is one ticket worth? (jackpot vs. expected value) | Not public |
+| Which numbers do people like? (inferred from winner counts) | Not public |
+| Wheeling: what is guaranteed and what it costs | Not public |
+| Picking-strategy ranking | Not public |
+
+Every report is produced for both games, except road reading (Super Lotto only). How to write a strategy: [strategies/README.md](strategies/README.md).
+
 ## Architecture
 
 ```
@@ -65,45 +110,11 @@ The site stays up when the home machine is off; the data simply stops at the las
 | `pipeline/` | The Python package and the `lotto` CLI: fetching, ingest, D1 sync, the report framework (`labs_lotto/lab/`), simulated picks, notifications, tests |
 | `pipeline/report_plan.toml` | Reports regenerated after every draw |
 | `pipeline/special_draws.toml` | Special draw dates, e.g. extra Lunar New Year draws |
-| `strategies/` | One `.py` per strategy: picking strategies implement `pick()` (backtested automatically), free-form ones implement `build()`. See [strategies/README.md](strategies/README.md). Only some strategies are included here; the code behind the site's analysis reports (ML prediction, expected value, wheeling, the ranking, etc.) and the methods used by simulated picks is not published |
+| `strategies/` | One `.py` per strategy: picking strategies implement `pick()` (backtested automatically), free-form ones implement `build()`. See [strategies/README.md](strategies/README.md). Only some strategies are included; see "Reports and strategies" above |
 | `db/migrations/` | Postgres migrations |
 | `db/d1/` | The D1 schema and the [site API contract](db/d1/API.md) |
 | `web/` | The Vue site and Pages Functions. See [web/README.md](web/README.md) |
 | `docs/` | [Architecture](docs/architecture.md), [game rules](docs/rules.md), [UI spec](docs/ui.md) (in Chinese) |
-
-## Running locally
-
-Requires Docker, [uv](https://docs.astral.sh/uv/) and Node.js 24.
-
-```bash
-# 1. Postgres (bound to 127.0.0.1)
-echo "POSTGRES_PASSWORD=<choose one>" > db/.env && chmod 600 db/.env
-docker compose -f db/compose.yml up -d
-
-# 2. Pipeline: create tables, backfill draw history, try a strategy
-cd pipeline
-uv run lotto migrate
-uv run lotto backfill                       # rate-limited backfill from the public data
-uv run lotto status
-uv run lotto lab list
-uv run lotto lab run hot_numbers -g super638 # backtest only, nothing is published
-
-# 3. Site (local simulated D1)
-cd ../web
-npm ci
-npm run db:init:local && npm run db:seed:local
-npm run build && npm run pages:dev          # http://127.0.0.1:8612
-```
-
-To load real data into the local D1: `uv run lotto sync --target local --full` and `uv run lotto publish <slug> --target local`. Deploying to Cloudflare requires your own account, a D1 database (set its id in `web/wrangler.toml`) and an API token.
-
-## Tests
-
-```bash
-(cd pipeline && uv run pytest -q)   # uses a separate lotto_test database; DB tests are skipped without db/.env
-(cd web && npx vue-tsc --noEmit -p tsconfig.app.json && npm run build)
-(cd web && node --test)             # Access JWT verification
-```
 
 ## Data source
 
