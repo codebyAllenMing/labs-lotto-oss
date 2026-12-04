@@ -1,0 +1,75 @@
+# 報表清單：每期開獎後（lotto update 抓到新期別時）自動用最新一期重跑並發布到網站。
+# 狀態：uv run lotto plan      手動補跑：uv run lotto refresh [-g 彩種] [--dry-run]
+#
+# 每一項 = 一個策略（strategies/<strategy>.py）＋ 參數；games 不寫就是兩個彩種都跑。
+# params 只寫和預設不同的參數。同一個策略、不同參數就是不同「系列」（例如熱號 10 期、20 期）。
+# stage：1 先跑（回測、分析）；2 後跑（要讀同一期其他報表的，放最後）。
+# 網站（D1）每個系列只保留最新一版；舊版留在 Postgres（凍結不改）。
+# 新增策略：先自己 lotto lab run 看過結果，再加進這裡。
+#
+# 公開版只收錄部分策略；網站上的分析類報表（機器學習預測、期望值、包牌、排行榜等）程式碼不公開。
+
+# ---------- 選號回測（stage 1） ----------
+[[report]]
+strategy = "hot_numbers"            # 熱號，預設 window=100
+
+[[report]]
+strategy = "hot_numbers"
+params = { window = 10 }
+
+[[report]]
+strategy = "hot_numbers"
+params = { window = 20 }
+
+[[report]]
+strategy = "hot_numbers"
+params = { window = 30 }
+
+[[report]]
+strategy = "cold_numbers"
+
+[[report]]
+strategy = "hot_cold_mix"
+
+[[report]]
+strategy = "overdue_ratio"
+
+[[report]]
+strategy = "momentum"
+
+[[report]]
+strategy = "repeat_last"
+
+[[report]]
+strategy = "balanced_shape"
+
+[[report]]
+strategy = "sum_center"
+
+[[report]]
+strategy = "zone_spread"
+
+[[report]]
+strategy = "no_consecutive"
+
+[[report]]
+strategy = "fixed_numbers"
+
+[[report]]
+strategy = "unpopular_high"
+
+[[report]]
+strategy = "pair_frequency"
+
+[[report]]
+strategy = "neighbor_numbers"
+
+# ---------- 分析（stage 1） ----------
+[[report]]
+strategy = "sum_distribution"
+
+[[report]]
+strategy = "sales_calendar"
+
+[[report]]
+strategy = "gap_boxplot"

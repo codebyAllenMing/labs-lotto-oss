@@ -1,0 +1,13 @@
+# Cloudflare Pages 設定（Labs-Lotto 網站）
+# 本機：npm run pages:dev（只用本機模擬 D1，state 在 .wrangler/state）
+# database_id：換成你自己用 `wrangler d1 create labs-lotto` 建立的 D1 id。
+name = "labs-lotto"
+compatibility_date = "2026-11-01"
+pages_build_output_dir = "dist"
+# 站主專區（/api/private/*）用的 ACCESS_TEAM_DOMAIN、ACCESS_AUD、OWNER_EMAIL 設在 Pages 專案的環境變數／secret，
+# 不寫在這裡（repo 可能公開）。缺任何一個 → /api/private/* 一律 503。本機用 web/.dev.vars（範本 .dev.vars.example）。
+
+[[d1_databases]]
+binding = "DB"
+database_name = "labs-lotto"
+database_id = "<your-d1-database-id>"

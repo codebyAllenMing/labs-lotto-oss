@@ -1,0 +1,28 @@
+# Labs-Lotto 的 Postgres（只綁 127.0.0.1）。
+#   啟動：docker compose -f db/compose.yml up -d
+#   停止：docker compose -f db/compose.yml stop      （不要加 down -v，會刪掉資料）
+#   密碼放在 db/.env（chmod 600，不進 git）
+name: labs-lotto
+
+services:
+  postgres:
+    image: postgres:18.6
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: lotto
+      POSTGRES_DB: lotto
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in db/.env}
+      TZ: Asia/Taipei
+      PGTZ: Asia/Taipei
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lotto -d lotto"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:

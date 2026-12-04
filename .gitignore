@@ -1,0 +1,22 @@
+# 資料不進 git（決定於 2026-11-29）
+data/
+ref/
+logs/
+*.env
+.env
+db/.env
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# Node / Cloudflare
+node_modules/
+dist/
+.wrangler/
+# Pages Functions 本機環境變數（範本是 web/.dev.vars.example）
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+# OS / editor
+.DS_Store

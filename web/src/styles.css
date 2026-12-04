@@ -1,0 +1,174 @@
+/* Labs-Lotto · 全站基本樣式 · 風格 Almanac（參考 hallmark almanac 主題，手動套用，未安裝其工具）
+   顏色一律用 theme/tokens.ts 寫到 :root 的 --c-* 變數；字體、尺寸、間距用下面的 token。
+   規則：直角、兩種線寬（1px 細線 --c-rule、2px 粗線 --c-rule-2）、無陰影；洋紅（--c-accent）每個畫面 < 5%；
+   數字一律 .num（IBM Plex Mono、等寬數字、需要比較時靠右）；標籤／表頭用內文字體小一號、muted，不用全大寫、不加字距。
+   斷點兩個：60rem（版面）、40rem（字級），一律寫 max-width。 */
+
+:root {
+  --font-display: "Hanken Grotesk", "Noto Sans TC", -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", sans-serif;  /* 內文用黑體：明體細筆畫在手機上長時間閱讀吃力（使用者 2026-11-30） */
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Noto Sans TC", monospace;
+
+  --text-xs: 0.8125rem;  /* 13 */
+  --text-sm: 0.875rem;   /* 14 */
+  --text-base: 1rem;     /* 16 */
+  --text-lg: 1.125rem;   /* 18 */
+  --text-xl: 1.375rem;   /* 22 */
+  --text-2xl: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  --text-display: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+
+  --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px;
+  --space-lg: 24px; --space-xl: 32px; --space-2xl: 48px; --space-3xl: 72px;
+
+  --container: 1200px;
+  --gutter: max(24px, env(safe-area-inset-left));
+  --col-gap: 32px;
+  --rule-hair: 1px;
+  --rule-bar: 2px;
+  --radius-control: 2px;
+  --tracking-display: -0.02em;
+  color-scheme: light dark;
+}
+@media (max-width: 60rem) { :root { --col-gap: 24px; } }
+@media (max-width: 40rem) { :root { --gutter: max(16px, env(safe-area-inset-left)); --col-gap: 16px; } }
+
+* { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html, body, #app { margin: 0; min-height: 100%; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: 1.55;
+  font-optical-sizing: auto;
+  background: var(--c-paper);
+  color: var(--c-ink-2);
+  -webkit-font-smoothing: antialiased;
+}
+html[data-theme="dark"] body { font-weight: 350; }
+
+h1, h2, h3, h4 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--c-ink);
+  letter-spacing: var(--tracking-display);
+  line-height: 1.15;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+p { margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+
+a { color: var(--c-ink); text-decoration: underline; text-decoration-color: var(--c-accent); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+@media (hover: hover) { a:hover { text-decoration-thickness: 2px; } }
+
+:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; transition: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* ---------- 版面 ---------- */
+.container { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
+.stack > * + * { margin-top: var(--space-xl); }
+
+/* 頁首：一行標題＋一句說明，標題下 2px 粗線 */
+.page-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-sm) var(--space-lg); padding-bottom: var(--space-sm); border-bottom: var(--rule-bar) solid var(--c-rule-2); }
+.page-head h1 { font-size: var(--text-2xl); }
+.page-head p { color: var(--c-muted); font-size: var(--text-sm); }
+
+/* 區塊標題：小標題＋下緣粗線 */
+.section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-xs) var(--space-md); padding-bottom: var(--space-xs); border-bottom: var(--rule-bar) solid var(--c-rule-2); margin-bottom: var(--space-sm); }
+.section-head h2 { font-size: var(--text-xl); }
+.section-head .meta { color: var(--c-muted); font-size: var(--text-sm); }
+
+/* ---------- 表面 ---------- */
+/* sheet：印刷頁。放表格、圖表。頂端 2px 墨線，沒有外框、沒有圓角、沒有陰影。不要 sheet 裡再放 sheet。 */
+.sheet { background: var(--c-sheet); border-top: var(--rule-bar) solid var(--c-ink); padding: var(--space-md) var(--space-lg) var(--space-lg); min-width: 0; }
+.sheet-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2xs) var(--space-md); margin-bottom: var(--space-sm); }
+.sheet-head h2, .sheet-head h3 { font-size: var(--text-lg); }
+.sheet-foot { margin-top: var(--space-sm); padding-top: var(--space-xs); border-top: var(--rule-hair) solid var(--c-rule); color: var(--c-muted); font-size: var(--text-xs); }
+@media (max-width: 40rem) { .sheet { padding: var(--space-sm) var(--space-md) var(--space-md); } }
+
+/* well：一階紙色，放次要資訊 */
+.well { background: var(--c-paper-2); border-top: var(--rule-bar) solid var(--c-rule-2); padding: var(--space-md) var(--space-lg); }
+
+/* ---------- 字 ---------- */
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 400; letter-spacing: 0; }
+.num-r { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+.label { font-family: var(--font-body); font-size: var(--text-sm); font-weight: 500; color: var(--c-muted); }
+.muted { color: var(--c-muted); }
+.small { font-size: var(--text-sm); }
+.xs { font-size: var(--text-xs); }
+.accent { color: var(--c-accent); }
+
+/* 一個大數字（金額、期數）：Plex Mono 500 */
+.figure { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 500; letter-spacing: -0.03em; color: var(--c-ink); line-height: 1.1; }
+
+/* ---------- 表格（原生 table）---------- */
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table.plain { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+table.plain th { font-family: var(--font-body); font-weight: 500; color: var(--c-muted); text-align: left; padding: var(--space-xs) var(--space-sm) var(--space-xs) 0; border-bottom: var(--rule-bar) solid var(--c-rule-2); white-space: nowrap; }
+table.plain td { padding: var(--space-xs) var(--space-sm) var(--space-xs) 0; border-top: var(--rule-hair) solid var(--c-rule); color: var(--c-ink-2); vertical-align: baseline; }
+table.plain th:last-child, table.plain td:last-child { padding-right: 0; }
+table.plain .num, table.plain .num-r { white-space: nowrap; }
+table.plain th.num-r { text-align: right; font-family: var(--font-body); }
+table.plain tr.is-current td { color: var(--c-accent); }
+
+/* ---------- 控制項 ---------- */
+.btn {
+  appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
+  min-height: 36px; padding: 0 var(--space-md); white-space: nowrap; cursor: pointer;
+  font: 500 var(--text-sm)/1 var(--font-display); color: var(--c-ink); text-decoration: none;
+  background: transparent; border: var(--rule-hair) solid var(--c-ink); border-radius: var(--radius-control);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+@media (hover: hover) { .btn:hover { background: var(--c-paper-2); } }
+.btn--primary { background: var(--c-accent); border-color: var(--c-accent); color: var(--c-accent-ink); }
+@media (hover: hover) { .btn--primary:hover { background: var(--c-accent-2); border-color: var(--c-accent-2); } }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* 分段切換（彩種、篩選）：被選中的那格底下 2px 洋紅線，不填色 */
+.seg { display: inline-flex; border: var(--rule-hair) solid var(--c-rule-2); border-radius: var(--radius-control); background: var(--c-sheet); }
+.seg button {
+  appearance: none; border: 0; background: transparent; cursor: pointer; white-space: nowrap;
+  font: 500 var(--text-sm)/1 var(--font-display); color: var(--c-muted);
+  min-height: 34px; padding: 0 var(--space-sm);
+  box-shadow: inset 0 -2px 0 transparent; transition: color 120ms ease, box-shadow 120ms ease;
+}
+.seg button + button { border-left: var(--rule-hair) solid var(--c-rule); }
+@media (hover: hover) { .seg button:hover { color: var(--c-ink); } }
+.seg button[aria-checked="true"], .seg button[aria-pressed="true"] { color: var(--c-ink); box-shadow: inset 0 -2px 0 var(--c-accent); }
+
+/* 純圖示按鈕 */
+.icon-btn {
+  appearance: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; padding: 0; cursor: pointer;
+  border: var(--rule-hair) solid transparent; border-radius: var(--radius-control); background: transparent; color: var(--c-ink-2);
+}
+@media (hover: hover) { .icon-btn:hover { border-color: var(--c-rule); color: var(--c-ink); } }
+
+/* 觸控裝置：點擊區至少 44px */
+@media (pointer: coarse) {
+  .btn, .seg button { min-height: 44px; }
+  .icon-btn { width: 44px; height: 44px; }
+}
+
+/* ---------- 開獎號碼 ---------- */
+/* 號碼格：方形、Plex Mono 500、細框；第二區／特別號用洋紅實心，和第一區明顯區分 */
+.nums { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.nums .n {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2.25em; height: 2.25em; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 500;
+  color: var(--c-ink); border: var(--rule-hair) solid var(--c-rule-2); background: var(--c-sheet);
+}
+.nums .n.extra { background: var(--c-accent); border-color: var(--c-accent); color: var(--c-accent-ink); }
+.nums .sep { width: 1px; align-self: stretch; background: var(--c-rule-2); margin-inline: 4px; }
+
+/* ---------- Naive UI 微調 ---------- */
+.n-data-table { font-variant-numeric: tabular-nums; }
+.n-data-table .n-data-table-th { border-bottom: var(--rule-bar) solid var(--c-rule-2) !important; font-family: var(--font-body); }
+.n-data-table .n-data-table-td, .n-data-table .n-data-table-th { white-space: nowrap; }
+.n-data-table .num, .n-data-table .num-r { font-family: var(--font-mono); }

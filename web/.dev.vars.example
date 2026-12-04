@@ -1,0 +1,10 @@
+# 本機 `npm run pages:dev` 用的環境變數範本。複製成 web/.dev.vars（已在 .gitignore，不進 git）。
+# 正式環境不要設 DEV_ACCESS_BYPASS；ACCESS_* 與 OWNER_EMAIL 設成 Cloudflare Pages 專案的環境變數／secret。
+
+# 本機略過 Access 驗證：只有值是 1、而且請求的 host 是 127.0.0.1 或 localhost 才有效
+DEV_ACCESS_BYPASS=1
+
+# 想在本機測真的 JWT 驗證時才需要（DEV_ACCESS_BYPASS 拿掉或改成 0）
+# ACCESS_TEAM_DOMAIN=your-team.cloudflareaccess.com
+# ACCESS_AUD=your-access-application-aud-tag
+# OWNER_EMAIL=owner@example.com

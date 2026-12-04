@@ -1,0 +1,35 @@
+{
+  "name": "labs-lotto-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "build": "vue-tsc -b && vite build",
+    "typecheck": "vue-tsc -b",
+    "pages:dev": "wrangler pages dev dist --ip 127.0.0.1 --port 8612 --persist-to .wrangler/state",
+    "db:init:local": "wrangler d1 execute labs-lotto --local --persist-to .wrangler/state --file=../db/d1/0001_init.sql",
+    "db:seed:local": "wrangler d1 execute labs-lotto --local --persist-to .wrangler/state --file=scripts/seed-local.sql"
+  },
+  "dependencies": {
+    "@vueuse/core": "15.0.0",
+    "echarts": "6.1.0",
+    "hono": "4.13.18",
+    "naive-ui": "2.45.3",
+    "vue": "3.5.45",
+    "vue-echarts": "8.3.2",
+    "vue-router": "5.5.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261113.1",
+    "@types/node": "26.6.6",
+    "@vitejs/plugin-vue": "6.0.11",
+    "typescript": "5.9.3",
+    "vite": "8.3.8",
+    "vue-tsc": "3.3.14",
+    "wrangler": "4.162.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261113.1": true
+  }
+}
