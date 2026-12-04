@@ -23,11 +23,11 @@ The project uses lottery data to practise statistics, data visualization and dat
 ## Highlights
 
 - **Walk-forward validation.** Each picking method only sees data available at the time, then is scored against the next draw. 100 sets of random computer picks run alongside as a baseline, and profit/loss uses the actual prize payouts.
-- **59 reports refreshed after every draw.** When a new draw arrives, the reports listed in `report_plan.toml` are re-run on the latest data and published; the site keeps only the latest version of each series.
-- **Frozen reports.** Reports are computed in the pipeline and frozen once published; the site only reads them and never recomputes.
-- **Commit-reveal for simulated picks.** Each method generates test picks every draw (nothing is actually bought). Before the draw, the public page shows only "N picks generated" plus a SHA-256 hash of their contents. After the draw the numbers are revealed and anyone can recompute the hash to confirm nothing was changed after the fact.
-- **Public vs. private split.** Each method's output for the next draw and hidden reports are owner-only. Cloudflare Access protects those paths and the Functions verify the Access JWT themselves (RS256, JWKS, aud, iss, exp, email). Private data is stripped server-side, not just hidden in the UI.
-- **Resilient pipeline.** Fetching backs off on 5xx/429. D1 uploads retry transient errors in rounds (3 tries → wait 1 minute → 3 tries → wait 1 minute → 3 tries), and re-sending a whole batch never duplicates rows. Data is validated before it is written (number ranges, duplicates, prize fields).
+- **Reports refreshed after every draw.** After each draw the reports are re-run and published automatically; the site keeps only the latest version of each series.
+- **Frozen reports.** Once published, a report never changes; the site only reads it and never recomputes.
+- **Commit-reveal for simulated picks.** Before the draw only a hash of the picks is published; after the draw the numbers are revealed and anyone can check that nothing was changed after the fact.
+- **Owner area.** Owner-only content is blocked on the server, not just hidden in the UI.
+- **Resilient data flow.** Transient errors are retried automatically, and data is validated before it is written.
 
 ## Reports and strategies
 
@@ -77,22 +77,16 @@ Every report is produced for both games, except road reading (Super Lotto only).
 ## Architecture
 
 ```
-Taiwan Lottery public draw data
-        │  fetch (draw days only, rate-limited, with backoff)
+Public draw data
+        │  fetched on a schedule
         ▼
-Home Mac mini (batch jobs only, no web server)
-  ├─ Postgres: draws, prizes, report results, simulated picks (source of truth)
-  └─ Python pipeline: fetch → validate → store → backtest → reports → notifications
-        │  sync / publish (Cloudflare D1 HTTP API, outbound only)
+Batch processing: clean data → backtest → build reports
+        │  publish results
         ▼
-Cloudflare D1 (read-only replica)
-        │
-Pages Functions (Hono, read-only) ──▶ Vue 3 site (Cloudflare Pages)
-        │
-Cloudflare Access + JWT check: protects only the owner area (/me, /x, /api/private)
+Website: read-only, shows published reports
 ```
 
-The site stays up when the home machine is off; the data simply stops at the last sync. The reasoning behind each choice is in [docs/architecture.md](docs/architecture.md) (in Chinese).
+Reports are computed before they are published; the site only displays them.
 
 ## Tech stack
 
@@ -114,7 +108,7 @@ The site stays up when the home machine is off; the data simply stops at the las
 | `db/migrations/` | Postgres migrations |
 | `db/d1/` | The D1 schema and the [site API contract](db/d1/API.md) |
 | `web/` | The Vue site and Pages Functions. See [web/README.md](web/README.md) |
-| `docs/` | [Architecture](docs/architecture.md), [game rules](docs/rules.md), [UI spec](docs/ui.md) (in Chinese) |
+| `docs/` | [Game rules](docs/rules.md), [UI spec](docs/ui.md) (in Chinese) |
 
 ## Data source
 
