@@ -204,4 +204,4 @@
 ## 快取（2026-11-30）
 
 - 靜態檔：`web/public/_headers` 讓 `/assets/*`（檔名含雜湊）快取一年 `immutable`；`index.html` 與所有 SPA 路徑沿用 Pages 預設 `max-age=0, must-revalidate`，部署後馬上拿到新版。
-- API（`functions/api/[[route]].ts` 的中介層，只對 200）：`/api/reports/:slug` 發布後凍結 → `max-age=3600`；`/api/reports`、`/api/latest`、`/api/draws*`、`/api/status` → `max-age=60, stale-while-revalidate=300`；`/api/sim` 和所有錯誤回應 → `no-store`；`/api/private/*`（含錯誤）→ `private, no-store`。公開報表在快取前就已拿掉站主專用資料表。
+- API（`functions/api/[[route]].ts` 的中介層，只對 200）：`/api/reports/:slug` → `private, max-age=300`；`/api/reports`、`/api/latest`、`/api/draws*`、`/api/status` → `private, max-age=60, stale-while-revalidate=300`（2026-12-07 從 public 改成 private：不讓共用快取存起來）；`/api/sim` 和所有錯誤回應 → `no-store`；`/api/private/*`（含錯誤）→ `private, no-store`。公開報表在快取前就已拿掉站主專用資料表。

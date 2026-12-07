@@ -73,3 +73,8 @@ strategy = "sales_calendar"
 
 [[report]]
 strategy = "gap_boxplot"
+
+# 區塊分布形狀（01–09／10–19／20–29／30–38）：只做威力彩
+[[report]]
+strategy = "zone_shape"
+games = ["super638"]

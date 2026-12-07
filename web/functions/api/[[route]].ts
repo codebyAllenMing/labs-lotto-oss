@@ -407,8 +407,10 @@ const app = new Hono<Env>()
     let cc = 'no-store'
     if (isPrivatePath(p)) cc = 'private, no-store'
     else if (c.res.status === 200) {
-      if (/^\/api\/reports\/[^/]+$/.test(p)) cc = 'public, max-age=3600'
-      else if (/^\/api\/(reports|latest|draws|status)(\/|$)/.test(p)) cc = 'public, max-age=60, stale-while-revalidate=300'
+      // private：不讓共用快取（proxy、CDN）存起來。
+      // 報表詳情改成 5 分鐘：發布後強制重跑（lab rerun）時，瀏覽器不會卡在舊版一小時。
+      if (/^\/api\/reports\/[^/]+$/.test(p)) cc = 'private, max-age=300'
+      else if (/^\/api\/(reports|latest|draws|status)(\/|$)/.test(p)) cc = 'private, max-age=60, stale-while-revalidate=300'
     }
     c.header('Cache-Control', cc)
   })
